@@ -1,5 +1,6 @@
 <script lang="ts">
   import DataDisplay from './lib/DataDisplay.svelte';
+  import TrendChart from './lib/TrendChart.svelte';
   import SvelteLogo from './assets/svelte.svg';
 </script>
 
@@ -11,6 +12,12 @@
   <p class="description">基于Svelte的高性能数据流管理系统</p>
   
   <DataDisplay />
+  
+  <!-- 趋势图组件 -->
+  <div class="trend-chart-container">
+    <h2>数据趋势可视化</h2>
+    <TrendChart />
+  </div>
 </main>
 
 <style>
@@ -63,5 +70,31 @@
     opacity: 0.8;
     font-size: 1.2em;
     letter-spacing: 1px;
+  }
+
+  /* 趋势图容器样式 */
+  .trend-chart-container {
+    margin-top: 3rem;
+    background: rgba(10, 10, 18, 0.8);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(79, 70, 229, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 247, 255, 0.1);
+    padding: 2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .trend-chart-container:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 48px rgba(0, 247, 255, 0.2);
+  }
+
+  .trend-chart-container h2 {
+    color: #00F7FF;
+    margin-bottom: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    text-shadow: 0 0 8px rgba(0, 247, 255, 0.3);
+    text-align: center;
+    font-size: 1.8em;
   }
 </style>

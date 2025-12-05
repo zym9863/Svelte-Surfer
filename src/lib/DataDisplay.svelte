@@ -1,11 +1,13 @@
 <script lang="ts">
   import { dataStore } from './stores/DataStore';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
 
   let loading: boolean;
   let error: string | null;
   let data: any[];
   let lastUpdated: string;
+  let isPollingActive: boolean = false;
+  let pollingInterval: number = 5000; // 默认5秒轮询间隔
 
   // 订阅数据流变化
   dataStore.subscribe(state => {
@@ -20,6 +22,13 @@
     dataStore.fetchData();
   });
 
+  // 组件销毁时停止轮询
+  onDestroy(() => {
+    if (isPollingActive) {
+      dataStore.stopPolling();
+    }
+  });
+
   // 手动刷新数据
   function refreshData() {
     dataStore.fetchData();
@@ -29,6 +38,17 @@
   function clearError() {
     dataStore.clearError();
   }
+
+  // 切换自动轮询状态
+  function togglePolling() {
+    isPollingActive = !isPollingActive;
+
+    if (isPollingActive) {
+      dataStore.startPolling(pollingInterval);
+    } else {
+      dataStore.stopPolling();
+    }
+  }
 </script>
 
 <div class="data-display">
@@ -36,6 +56,17 @@
   
   <div class="controls">
     <button on:click={refreshData} disabled={loading}>刷新数据</button>
+    
+    <!-- 自动轮询 Toggle 开关 -->
+    <div class="toggle-container">
+      <span class="toggle-label">自动轮询:</span>
+      <label class="toggle-switch">
+        <input type="checkbox" checked={isPollingActive} on:change={togglePolling} />
+        <span class="slider"></span>
+      </label>
+      <span class="toggle-status">{isPollingActive ? '运行中' : '已停止'}</span>
+    </div>
+    
     {#if error}
       <button on:click={clearError} class="error-btn">清除错误</button>
     {/if}
@@ -87,6 +118,8 @@
     margin-bottom: 20px;
     display: flex;
     gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
   }
 
   button {
@@ -132,6 +165,74 @@
 
   .error-btn {
     background: linear-gradient(45deg, #6C00FF, #FF0080);
+  }
+
+  /* Toggle 开关样式 */
+  .toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(79, 70, 229, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 247, 255, 0.1);
+  }
+
+  .toggle-label {
+    color: #00F7FF;
+    font-size: 0.9em;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .toggle-status {
+    color: rgba(0, 247, 255, 0.6);
+    font-size: 0.85em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #374151;
+    transition: .4s;
+    border-radius: 24px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background: linear-gradient(45deg, #4F46E5, #00F7FF);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(20px);
   }
 
   .loading {
